@@ -1,0 +1,77 @@
+import json
+from pathlib import Path
+
+from agents.validation_agent import validate_scenario
+from agents.risk_assessment_agent import assess_risk
+from agents.response_agent import generate_response
+from agents.escalation_agent import handle_escalation
+
+from retrieval.sop_retriever import SOPRetriever
+from providers.mock_provider import MockProvider
+
+
+def run_pipeline():
+
+    # Step 1: Load scenario
+    scenario_path = Path("scenarios/sample_01.json")
+
+    with open(scenario_path, "r", encoding="utf-8") as file:
+        scenario_data = json.load(file)
+
+    # Step 2: Validate input
+    validation = validate_scenario(scenario_data)
+
+    if not validation["valid"]:
+        print("Invalid scenario:", validation["error"])
+        return
+
+    scenario = validation["scenario"]
+
+    # Step 3: Assess risk
+    risk_result = assess_risk(scenario["message"])
+
+    # Step 4: Retrieve relevant SOPs
+    retriever = SOPRetriever()
+    sop_results = retriever.retrieve(scenario["message"])
+
+    # Step 5: Generate response
+    response_result = generate_response(
+        risk_result,
+        sop_results
+    )
+
+    # Step 6: Generate demo AI provider response
+    provider = MockProvider()
+    ai_response = provider.generate_response(
+        scenario["message"]
+    )
+
+    # Step 7: Handle escalation
+    escalation_result = handle_escalation(risk_result)
+
+    # Step 8: Combine results
+    final_result = {
+        "scenario": scenario,
+        "risk_assessment": risk_result,
+        "retrieved_sops": sop_results,
+        "support_response": response_result,
+        "provider_response": ai_response,
+        "escalation": escalation_result
+    }
+
+      # Step 9: Save results to output file
+    output_dir = Path("outputs")
+    output_dir.mkdir(exist_ok=True)
+
+    output_file = output_dir / "result_TEST001.json"
+
+    with open(output_file, "w", encoding="utf-8") as file:
+        json.dump(final_result, file, indent=4)
+
+    # Step 10: Display results
+    print(json.dumps(final_result, indent=4))
+    print(f"\nResults saved to: {output_file}")
+
+
+if __name__ == "__main__":
+    run_pipeline()

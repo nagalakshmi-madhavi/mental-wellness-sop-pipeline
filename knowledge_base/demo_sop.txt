@@ -1,0 +1,40 @@
+@'
+DEMO SOP 1: GENERAL EMOTIONAL SUPPORT
+
+Purpose:
+Provide respectful and supportive communication.
+
+Procedure:
+1. Listen without judging.
+2. Acknowledge the person's feelings.
+3. Use calm and respectful language.
+4. Ask what kind of support they would find helpful.
+5. Encourage contacting a trusted person or qualified support professional when appropriate.
+
+DEMO SOP 2: MODERATE DISTRESS
+
+Purpose:
+Provide supportive guidance when emotional distress indicators are present.
+
+Procedure:
+1. Acknowledge the person's distress.
+2. Ask whether they would like to speak with a trusted person.
+3. Encourage professional support.
+4. Avoid giving medical diagnoses.
+5. Arrange human follow-up according to the organization's approved procedure.
+
+DEMO SOP 3: URGENT SAFETY CONCERN
+
+Purpose:
+Demonstrate the human escalation workflow for possible immediate danger.
+
+Procedure:
+1. Treat the concern seriously and respond calmly.
+2. Do not leave the person to rely only on an automated system.
+3. Activate the organization's approved emergency and human-support procedure immediately.
+4. Notify the designated trained human responder.
+5. Do not allow an AI response to delay human intervention.
+6. Record the escalation action for audit purposes.
+
+NOTE:
+These are fictional demonstration procedures, not official clinical SOPs.

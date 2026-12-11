@@ -1,3 +1,4 @@
+
 import json
 from pathlib import Path
 
@@ -8,12 +9,13 @@ from agents.escalation_agent import handle_escalation
 
 from retrieval.sop_retriever import SOPRetriever
 from providers.mock_provider import MockProvider
+from ai_interaction_log.audit_logger import save_audit_log
 
 
 def run_pipeline():
 
     # Step 1: Load scenario
-    scenario_path = Path("scenarios/sample_01.json")
+    scenario_path = Path("scenarios/sample_03.json")
 
     with open(scenario_path, "r", encoding="utf-8") as file:
         scenario_data = json.load(file)
@@ -49,26 +51,34 @@ def run_pipeline():
     # Step 7: Handle escalation
     escalation_result = handle_escalation(risk_result)
 
-    # Step 8: Combine results
+    # Step 8: Save audit log
+    audit_record = save_audit_log(
+        scenario["scenario_id"],
+        risk_result["risk_level"],
+        escalation_result["escalation_status"]
+    )
+
+    # Step 9: Combine results
     final_result = {
         "scenario": scenario,
         "risk_assessment": risk_result,
         "retrieved_sops": sop_results,
         "support_response": response_result,
         "provider_response": ai_response,
-        "escalation": escalation_result
+        "escalation": escalation_result,
+        "audit_record": audit_record
     }
 
-      # Step 9: Save results to output file
+    # Step 10: Save results to output file
     output_dir = Path("outputs")
     output_dir.mkdir(exist_ok=True)
 
-    output_file = output_dir / "result_TEST001.json"
+    output_file = output_dir / f"result_{scenario['scenario_id']}.json"
 
     with open(output_file, "w", encoding="utf-8") as file:
         json.dump(final_result, file, indent=4)
 
-    # Step 10: Display results
+    # Step 11: Display results
     print(json.dumps(final_result, indent=4))
     print(f"\nResults saved to: {output_file}")
 

@@ -19,4 +19,4 @@ __pycache__/
 outputs/*.json
 
 # Logs
-ai_interaction_log/*
+ai_interaction_log/*.json

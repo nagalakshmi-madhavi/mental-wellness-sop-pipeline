@@ -1,4 +1,4 @@
-
+import main
 import json
 from pathlib import Path
 
@@ -119,3 +119,22 @@ def test_complete_moderate_risk_pipeline():
     assert escalation_result["escalation_required"] is False
     assert escalation_result["priority"] == "NORMAL"
 
+def test_high_risk_skips_groq_provider(monkeypatch):
+    
+    # Configure Groq as the selected provider
+    monkeypatch.setattr(main, "AI_PROVIDER", "groq")
+
+    # Fail the test if Groq provider is initialized
+    def fail_if_groq_is_initialized():
+        raise AssertionError(
+            "Groq must not be initialized for HIGH-risk scenarios."
+        )
+
+    monkeypatch.setattr(
+        main,
+        "RealLLMProvider",
+        fail_if_groq_is_initialized
+    )
+
+    # Run the HIGH-risk pipeline
+    main.run_pipeline(Path("scenarios/sample_02.json"))

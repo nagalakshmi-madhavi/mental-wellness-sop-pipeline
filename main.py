@@ -17,10 +17,10 @@ from providers.real_llm_provider import RealLLMProvider
 from ai_interaction_log.audit_logger import save_audit_log
 
 
-def run_pipeline():
+def run_pipeline(scenario_path=Path("scenarios/sample_03.json")):
 
     # Step 1: Load scenario
-    scenario_path = Path("scenarios/sample_04.json")
+
 
     with open(scenario_path, "r", encoding="utf-8") as file:
         scenario_data = json.load(file)

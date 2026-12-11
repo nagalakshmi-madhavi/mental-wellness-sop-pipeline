@@ -2,20 +2,25 @@
 import json
 from pathlib import Path
 
+from config import AI_PROVIDER
+
 from agents.validation_agent import validate_scenario
 from agents.risk_assessment_agent import assess_risk
 from agents.response_agent import generate_response
 from agents.escalation_agent import handle_escalation
 
 from retrieval.sop_retriever import SOPRetriever
+
 from providers.mock_provider import MockProvider
+from providers.real_llm_provider import RealLLMProvider
+
 from ai_interaction_log.audit_logger import save_audit_log
 
 
 def run_pipeline():
 
     # Step 1: Load scenario
-    scenario_path = Path("scenarios/sample_03.json")
+    scenario_path = Path("scenarios/sample_04.json")
 
     with open(scenario_path, "r", encoding="utf-8") as file:
         scenario_data = json.load(file)
@@ -36,17 +41,38 @@ def run_pipeline():
     retriever = SOPRetriever()
     sop_results = retriever.retrieve(scenario["message"])
 
-    # Step 5: Generate response
+    # Step 5: Generate predefined support response
     response_result = generate_response(
         risk_result,
         sop_results
     )
 
-    # Step 6: Generate demo AI provider response
-    provider = MockProvider()
-    ai_response = provider.generate_response(
-        scenario["message"]
-    )
+    # Step 6: Select AI provider safely
+    if risk_result["risk_level"] == "HIGH":
+
+        ai_response = (
+            "External AI processing skipped for HIGH-risk scenarios. "
+            "Follow the approved human-support and emergency procedure."
+        )
+
+    elif AI_PROVIDER == "groq":
+
+        provider = RealLLMProvider()
+        ai_response = provider.generate_response(
+            scenario["message"]
+        )
+
+    elif AI_PROVIDER == "mock":
+
+        provider = MockProvider()
+        ai_response = provider.generate_response(
+            scenario["message"]
+        )
+
+    else:
+        raise ValueError(
+            f"Unsupported AI provider: {AI_PROVIDER}"
+        )
 
     # Step 7: Handle escalation
     escalation_result = handle_escalation(risk_result)
@@ -69,7 +95,7 @@ def run_pipeline():
         "audit_record": audit_record
     }
 
-    # Step 10: Save results to output file
+    # Step 10: Save results
     output_dir = Path("outputs")
     output_dir.mkdir(exist_ok=True)
 

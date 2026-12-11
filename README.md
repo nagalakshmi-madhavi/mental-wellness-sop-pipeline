@@ -2,18 +2,23 @@
 
 ## Project Overview
 
-The Mental Wellness Crisis Response SOP Pipeline is an educational Python-based project designed to demonstrate how AI-assisted workflows can validate user inputs, identify configured emotional distress indicators, retrieve relevant Standard Operating Procedures (SOPs), generate supportive responses, and create human escalation records.
+The Mental Wellness Crisis Response SOP Pipeline is an educational Python-based project that demonstrates an AI-assisted workflow for processing mental wellness scenarios.
+
+It validates incoming scenario data, identifies configured emotional distress indicators, retrieves relevant Standard Operating Procedures (SOPs), generates supportive responses, and creates human escalation records for HIGH-risk scenarios.
+
+The project supports both a Mock AI Provider and a real LLM integration using the Groq API.
 
 ## Key Features
 
 - **Input Validation:** Validates incoming scenario data using Pydantic.
 - **Risk Assessment:** Identifies configured HIGH, MODERATE, and LOW risk indicators using keyword-based rules.
 - **SOP Retrieval:** Retrieves relevant demonstration procedures using TF-IDF and cosine similarity.
-- **Response Generation:** Generates supportive demonstration responses.
-- **AI Provider Architecture:** Supports a Mock Provider and a placeholder for future real LLM integration.
-- **Human Escalation:** Creates urgent escalation records for HIGH-risk scenarios.
+- **Response Generation:** Generates predefined supportive responses.
+- **AI Provider Architecture:** Supports Mock and Groq AI providers.
+- **HIGH-Risk Safety Handling:** Skips external AI processing for HIGH-risk scenarios and creates an urgent human-review record.
+- **Audit Logging:** Stores scenario IDs, risk levels, escalation statuses, and timestamps in JSON format.
 - **Output Storage:** Saves pipeline results as JSON files.
-- **Automated Testing:** Uses Pytest to verify important agent functions.
+- **Automated Testing:** Uses Pytest to verify agents, audit logging, and complete pipeline workflows.
 
 ## Technology Stack
 
@@ -22,6 +27,7 @@ The Mental Wellness Crisis Response SOP Pipeline is an educational Python-based 
 - Scikit-learn
 - TF-IDF
 - Cosine Similarity
+- Groq API
 - Python-dotenv
 - Pytest
 - JSON
@@ -29,14 +35,15 @@ The Mental Wellness Crisis Response SOP Pipeline is an educational Python-based 
 ## Project Workflow
 
 1. Load a sample scenario.
-2. Validate the input.
+2. Validate the input using Pydantic.
 3. Assess configured risk indicators.
-4. Retrieve relevant SOP documents.
-5. Generate a supportive response.
-6. Generate a demonstration provider response.
-7. Check escalation requirements.
-8. Combine the results.
-9. Save the final output as JSON.
+4. Retrieve relevant demonstration SOPs.
+5. Generate a predefined supportive response.
+6. Select the configured AI provider (Mock or Groq).
+7. Skip external AI processing for HIGH-risk scenarios.
+8. Check escalation requirements.
+9. Generate an audit record.
+10. Save the final pipeline result as JSON.
 
 ## Project Structure
 
@@ -62,12 +69,19 @@ mental-wellness-sop-pipeline/
 │   └── sop_retriever.py
 │
 ├── scenarios/
-│   └── sample_01.json
+│   ├── sample_01.json
+│   ├── sample_02.json
+│   ├── sample_03.json
+│   └── sample_04.json
 │
 ├── outputs/
 ├── ai_interaction_log/
+│   └── audit_logger.py
+│
 ├── tests/
-│   └── test_agents.py
+│   ├── test_agents.py
+│   ├── test_pipeline.py
+│   └── test_audit_logger.py
 │
 ├── main.py
 ├── config.py
@@ -82,7 +96,7 @@ mental-wellness-sop-pipeline/
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/nagalakshmi-madhavi/mental-wellness-sop-pipeline.git
 cd mental-wellness-sop-pipeline
 ```
 
@@ -92,7 +106,7 @@ cd mental-wellness-sop-pipeline
 python -m venv .venv
 ```
 
-### 3. Activate the environment (Windows)
+### 3. Activate the environment (Windows PowerShell)
 
 ```powershell
 .venv\Scripts\Activate.ps1
@@ -104,13 +118,34 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 5. Run the project
+### 5. Configure the AI provider
+
+Create a `.env` file in the project root.
+
+For Groq integration:
+
+```env
+AI_PROVIDER=groq
+GROQ_API_KEY=your_groq_api_key
+```
+
+For Mock provider:
+
+```env
+AI_PROVIDER=mock
+```
+
+Replace `your_groq_api_key` with your own Groq API key.
+
+**Security:** Never upload your `.env` file or expose your API key in GitHub.
+
+### 6. Run the project
 
 ```bash
 python main.py
 ```
 
-### 6. Run automated tests
+### 7. Run automated tests
 
 ```bash
 python -m pytest -v
@@ -118,29 +153,36 @@ python -m pytest -v
 
 ## Current Test Results
 
-Six automated tests have passed successfully, covering:
+**11 automated tests passed successfully.**
+
+The tests cover:
 
 - Valid and invalid scenario inputs.
-- HIGH and MODERATE risk keyword detection.
-- HIGH and MODERATE escalation behavior.
+- HIGH and MODERATE risk identification.
+- HIGH, MODERATE, and LOW escalation behavior.
+- Audit log creation.
+- Complete HIGH-risk pipeline execution.
+- Complete LOW-risk pipeline execution.
+- Complete MODERATE-risk pipeline execution.
 
 ## Limitations and Safety Disclaimer
 
 This project is an educational demonstration, not a clinical assessment, diagnosis, treatment, or emergency-response service.
 
-- Risk classification currently uses basic keyword matching.
+- Risk classification currently uses basic keyword matching and is not a validated clinical assessment.
+- LOW or MODERATE classification does not establish that a person is safe.
 - Demonstration SOPs are fictional and are not official clinical procedures.
-- The current escalation module creates a record but does not contact a human responder.
-- The real LLM provider is currently a placeholder and is not connected to Groq.
-- Real-world use requires qualified review, approved procedures, privacy safeguards, and monitored human intervention.
+- The escalation module creates a local record but does not automatically contact a human responder or emergency service.
+- Groq-generated responses are not a replacement for trained human support.
+- Real-world deployment requires qualified review, approved procedures, privacy safeguards, and monitored human intervention.
 
 ## Future Enhancements
 
-- Integrate a real LLM provider.
-- Improve risk identification and input validation.
-- Implement secure audit logging.
-- Connect a monitored human escalation workflow.
-- Add more automated tests and sample scenarios.
+- Improve risk identification beyond keyword-based rules.
+- Implement secure and structured audit logging.
+- Integrate a monitored human escalation workflow.
+- Expand automated testing.
+- Add additional sample scenarios and reporting capabilities.
 
 ## Author
 

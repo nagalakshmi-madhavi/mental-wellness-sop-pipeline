@@ -15,7 +15,12 @@ APP_NAME = "Mental Wellness Crisis Response SOP Pipeline"
 APP_VERSION = "1.0.0"
 
 # AI provider settings
-AI_PROVIDER = "mock"
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+AI_PROVIDER = os.getenv("AI_PROVIDER", "mock").lower()
 
 # Retrieval settings
 TOP_K_RESULTS = 3

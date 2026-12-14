@@ -187,3 +187,12 @@ This project is an educational demonstration, not a clinical assessment, diagnos
 ## Author
 
 Developed as an educational AI-assisted workflow project.
+## 🚀 Live Demo
+
+**MindCare AI – Mental Wellness Crisis Response SOP Pipeline**
+
+Try the deployed application here:
+
+🌐 [Open MindCare AI Live Application](https://mental-wellness-sop-pipeline-jamaqedqdsqnzsatinlgqn.streamlit.app/)
+
+Deployed using Streamlit Community Cloud.

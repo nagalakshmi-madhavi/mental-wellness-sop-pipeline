@@ -17,20 +17,23 @@ from providers.real_llm_provider import RealLLMProvider
 from ai_interaction_log.audit_logger import save_audit_log
 
 
-def run_pipeline(scenario_path=Path("scenarios/sample_03.json")):
+def run_pipeline(
+    scenario_path=Path("scenarios/sample_03.json"),
+    scenario_data=None
+):
 
     # Step 1: Load scenario
-
-
-    with open(scenario_path, "r", encoding="utf-8") as file:
-        scenario_data = json.load(file)
+    if scenario_data is None:
+        with open(scenario_path, "r", encoding="utf-8") as file:
+            scenario_data = json.load(file)
 
     # Step 2: Validate input
     validation = validate_scenario(scenario_data)
 
     if not validation["valid"]:
-        print("Invalid scenario:", validation["error"])
-        return
+        return {
+            "error": validation["error"]
+        }
 
     scenario = validation["scenario"]
 
@@ -108,6 +111,11 @@ def run_pipeline(scenario_path=Path("scenarios/sample_03.json")):
     print(json.dumps(final_result, indent=4))
     print(f"\nResults saved to: {output_file}")
 
+    # Step 12: Return results to the webpage
+    return final_result
+
 
 if __name__ == "__main__":
     run_pipeline()
+
+
